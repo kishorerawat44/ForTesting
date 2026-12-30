@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Environment & secrets
+.env
+*.pem
+*.key
+
+# App data (SQLite DB, uploads, logs)
+data/
+*.db
+*.sqlite3
+uploads/
+logs/
+
+# Build outputs
+dist/
+build/
+.vite/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
