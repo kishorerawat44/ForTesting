@@ -2,23 +2,24 @@
 
 > Updated as phases complete. A task is only marked done when implemented **and** tested.
 
-## Phase 1 — Foundation
-- [ ] Project structure (backend / frontend / knowledge_base / skills)
-- [ ] FastAPI backend + health endpoint
-- [ ] SQLite + SQLAlchemy models + Alembic baseline migration
-- [ ] React + Vite + TypeScript + Tailwind frontend
-- [ ] Brand design system (6-colour palette, dark theme default)
-- [ ] Dashboard shell with 12-section navigation
-- [ ] Excel upload (.xlsx/.xls/.csv) with column mapping + import report
-- [ ] start.bat / stop.bat / setup.bat launchers
-- [ ] README with run + troubleshooting instructions
-- [ ] Import engine tests (valid, invalid emails, duplicates, missing sites, empty rows)
+## Phase 1 — Foundation ✅ (30 Dec 2026)
+- [x] Project structure (backend / frontend / knowledge_base / skills)
+- [x] FastAPI backend + health endpoint
+- [x] SQLite + SQLAlchemy models + Alembic baseline migration
+- [x] React + Vite + TypeScript + Tailwind frontend
+- [x] Brand design system (6-colour palette, dark theme default)
+- [x] Dashboard shell with 12-section navigation
+- [x] Excel upload (.xlsx/.xls/.csv) with column mapping + import report
+- [x] start.bat / stop.bat / setup.bat launchers
+- [x] README with run + troubleshooting instructions
+- [x] Import engine tests (valid, invalid emails, duplicates, missing sites, empty rows) — 17 tests green
+- [x] jn-brand-design custom skill (SKILL.md)
 
 ## Phase 2 — AI Integration
 - [ ] LM Studio client (OpenAI-compatible), model detection via /v1/models
 - [ ] Connection test + model selection UI
 - [ ] Structured JSON output with validation/retry
-- [ ] Studio knowledge base editable in-app
+- [ ] Studio knowledge base editable in-app (editor exists; wire into prompts)
 - [ ] AI settings screen
 
 ## Phase 3 — Company Research
@@ -50,7 +51,7 @@
 - [ ] Reports + export
 
 ## Cross-cutting
-- [ ] jn-brand-design custom skill (SKILL.md)
-- [ ] Security: input validation, upload limits, credential storage, prompt-injection guards
+- [x] Security: upload limits, external-content guards, content hashing (Phase 1 scope)
+- [ ] Security: credential storage (keyring), prompt-injection guards in agent loop
 - [ ] Database backup mechanism
-- [ ] Full test suite green before each phase sign-off
+- [x] Full test suite green before each phase sign-off (Phase 1: 17/17)
