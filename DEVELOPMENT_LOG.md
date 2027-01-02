@@ -1,5 +1,18 @@
 # JN MailPilot — Development Log
 
+## 2027-01-02 — Fix Windows batch launchers (check-setup.bat exited mid-run)
+**Reported:** double-clicking check-setup.bat "installs a little, then closes".
+**Root causes found in all four .bat files:**
+1. **LF-only line endings** — the repo had Unix LF; cmd.exe requires CRLF and misparses LF batches (blocks/labels break, script dies part-way).
+2. **UTF-8 em-dashes** — non-ASCII bytes are read in the OEM codepage, corrupting lines.
+3. **Unix `head` command** in check-setup.bat — `head` doesn't exist on Windows; replaced with `findstr "id"`.
+4. Nested `if/else` with parenthesized blocks containing expressions — replaced with flat goto-style labels (no parentheses in the parser's path).
+
+**Fixed:** all four launchers (check-setup.bat, setup.bat, start.bat, stop.bat) rewritten: pure ASCII, CRLF, goto-based control flow, no Unix commands. start.bat now uses `start /D <dir>` (paths with spaces), wait loops use `ping -n 2` instead of `timeout` (no stdin issues). Added `.gitattributes` (`*.bat text eol=crlf`) so the CRLF endings are preserved by Git forever.
+
+**Verified:** byte audit (CRLF only, zero non-ASCII), all goto targets resolve, 56 pytest green, tsc clean, backend compileall clean, preview healthy.
+
+
 ## 2027-01-02 — SMTP Settings screen (manual testing tools)
 **Request:** same manual-testing treatment as AI Settings for SMTP; add manual functions everywhere testable.
 
