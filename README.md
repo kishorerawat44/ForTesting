@@ -50,6 +50,7 @@ API docs: http://127.0.0.1:8000/docs
 | 12-section navigation shell | ✅ |
 | AI Settings — guided LM Studio connection (test connection, model auto-detect, test prompt, save) | ✅ |
 | AI Playground — manual chat test + structured JSON test against your model | ✅ |
+| SMTP Settings — Hostinger config, test connection, test email, test mode, kill switch | ✅ |
 | Manual contact entry — add contacts without Excel (validation + duplicate flags) | ✅ |
 | Research, email generation, approval, SMTP | Phase 3–5 (placeholders labelled by phase — no fake functionality) |
 

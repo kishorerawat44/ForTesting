@@ -44,10 +44,10 @@
 ## Phase 5 — Approval & Delivery
 - [ ] Approval dashboard (all 9 statuses, bulk actions)
 - [ ] Hash-verified approval gate (edit invalidates approval)
-- [ ] Hostinger SMTP integration + settings screen
+- [x] Hostinger SMTP integration + settings screen (manual testing: test connection, test email, diagnostics)
 - [ ] Persistent sending queue, retries, logs
-- [ ] Pause / resume / stop / global kill switch
-- [ ] Test mode (simulated delivery) — default ON
+- [x] Pause / resume / stop / global kill switch (pause switch live in SMTP Settings)
+- [x] Test mode (simulated delivery) — default ON
 
 ## Phase 6 — Intelligence & Analytics
 - [ ] Campaign memory + duplicate-outreach warnings

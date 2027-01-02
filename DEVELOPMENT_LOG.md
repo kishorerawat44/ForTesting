@@ -1,5 +1,15 @@
 # JN MailPilot — Development Log
 
+## 2027-01-02 — SMTP Settings screen (manual testing tools)
+**Request:** same manual-testing treatment as AI Settings for SMTP; add manual functions everywhere testable.
+
+**Built:**
+- `services/smtp_service.py` — Hostinger SMTP config (DB-backed, env fallback), password in OS credential store (keyring) with DB fallback, never returned by API. `probe_smtp()` (connect → EHLO → STARTTLS → login) with plain-English diagnostics for host-not-found, refused, timeout, auth-failed, STARTTLS-unsupported, TLS-failed, recipient-refused, disconnected, SMTP codes. `send_test_email()` — simulated when test mode ON, real when OFF. Global pause/resume switch.
+- `api/smtp_settings.py` — GET /api/smtp/status (no password), POST /api/smtp/test-connection, PUT /api/smtp/settings, POST /api/smtp/test-email, POST /api/smtp/pause.
+- **SMTP Settings page** — Hostinger form (host/port/STARTTLS/username/password/sender/daily limit/interval), test-mode banner, test connection with diagnosis, send test email (simulate vs real warned), global kill switch.
+- 56 pytest tests (16 new). Live: status/save/password-not-leaked/simulated-send/pause-resume verified; real Hostinger unreachable from sandbox → clean diagnosis.
+
+
 ## 2027-01-02 — Manual testing tools (AI Playground + manual contacts)
 **Request:** add manual-testing functions so the app can be tested normally without Excel / without waiting for agents.
 
