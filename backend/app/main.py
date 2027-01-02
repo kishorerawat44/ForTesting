@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import ai_playground, ai_settings, campaigns, contacts, health, imports, knowledge_base, overview, settings_api
+from app.api import ai_playground, ai_settings, campaigns, contacts, health, imports, knowledge_base, overview, settings_api, smtp_settings
 from app.config import settings
 from app.database import init_db
 
@@ -54,6 +54,7 @@ app.include_router(imports.router, prefix="/api")
 app.include_router(knowledge_base.router, prefix="/api")
 app.include_router(ai_settings.router, prefix="/api")
 app.include_router(ai_playground.router, prefix="/api")
+app.include_router(smtp_settings.router, prefix="/api")
 app.include_router(settings_api.router, prefix="/api")
 
 
