@@ -4,6 +4,7 @@ import {
   BookOpen,
   Bot,
   CheckSquare,
+  FlaskConical,
   Inbox,
   LayoutDashboard,
   Mail,
@@ -25,6 +26,7 @@ const NAV = [
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/knowledge-base', label: 'Knowledge Base', icon: BookOpen },
   { to: '/ai-settings', label: 'AI Settings', icon: Bot },
+  { to: '/playground', label: 'AI Playground', icon: FlaskConical },
   { to: '/smtp-settings', label: 'SMTP Settings', icon: Mail },
   { to: '/settings', label: 'Application Settings', icon: Settings },
 ]
