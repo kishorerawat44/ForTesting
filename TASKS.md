@@ -15,12 +15,15 @@
 - [x] Import engine tests (valid, invalid emails, duplicates, missing sites, empty rows) — 17 tests green
 - [x] jn-brand-design custom skill (SKILL.md)
 
-## Phase 2 — AI Integration
-- [ ] LM Studio client (OpenAI-compatible), model detection via /v1/models
-- [ ] Connection test + model selection UI
-- [ ] Structured JSON output with validation/retry
-- [ ] Studio knowledge base editable in-app (editor exists; wire into prompts)
-- [ ] AI settings screen
+## Phase 2 — AI Integration (in progress)
+- [x] LM Studio client (OpenAI-compatible), model detection via /v1/models
+- [x] Connection test + model selection UI (guided AI Settings screen, 4-step LM Studio guide)
+- [x] Plain-English diagnostics for every failure mode (refused, timeout, 404, 401, no models, bad JSON)
+- [x] Model test prompt (proves the selected model answers)
+- [x] AI settings persistence (settings table; env defaults as fallback)
+- [x] check-setup.bat environment diagnostic; hardened setup.bat / start.bat
+- [ ] Structured JSON output with validation/retry (for agents)
+- [ ] Studio knowledge base wired into agent prompts
 
 ## Phase 3 — Company Research
 - [ ] Search provider abstraction

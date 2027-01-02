@@ -1,5 +1,25 @@
 # JN MailPilot — Development Log
 
+## 2027-01-02 — Guided LM Studio connection + setup hardening
+**Problem reported:** user couldn't set up / couldn't connect to LM Studio. Diagnosis: connection flow was manual and failure modes had no guidance; setup scripts failed silently.
+
+**Built:**
+- `backend/app/services/ai_client.py` — LM Studio client with plain-English diagnostics. Every failure (connection refused, timeout, 404 wrong path, 401 auth, no model loaded, invalid JSON, missing model 404) maps to a human diagnosis + concrete fix hints. Test data: mock LM Studio verified all paths.
+- `backend/app/api/ai_settings.py` — `GET /api/ai/status` (live probe), `POST /api/ai/test-connection`, `POST /api/ai/test-prompt`, `PUT /api/ai/settings` (persisted in settings table; env defaults as fallback). Base URL normalization: accepts `localhost:1234`, `http://localhost:1234`, full URL — adds missing `http://` and `/v1`.
+- Frontend `pages/AISettings.tsx` — real AI Settings screen replacing the Phase 2 placeholder: 4-step LM Studio setup guide with progress states, connection status card, test-connection with detailed diagnosis + hints, auto-populated model picker, "Test model" prompt button, save button, browser-check link to `/v1/models`.
+- `check-setup.bat` — PASS/FAIL diagnostic for Python, backend venv/deps, Node, frontend deps, .env, running servers and LM Studio reachability.
+- `setup.bat` — rewritten: finds Python via `py` or `python`, clear errors with install links, numbered progress, runs Alembic migrations, safe to re-run.
+- `start.bat` — rewritten: preflight checks with guidance, port-in-use warnings, waits for backend health (curl loop) and frontend port before opening the browser.
+- README: new "Connect LM Studio (AI)" guided section + troubleshooting rows for every connection failure.
+
+**Verified:**
+- 27/27 pytest (10 new AI-client tests: URL normalization, refused/timeout/404/401/no-models diagnostics, prompt success, ghost-model 404, status+save roundtrip).
+- Mock LM Studio on :1234: test-connection found 2 models; test-prompt `qwen2.5-7b-instruct` → "OK"; ghost model → plain-English 404 diagnosis.
+- Real preview: `/api/ai/status` honest "Nothing is listening…" diagnosis with hints (no LM Studio in sandbox — expected); UI compiled and served.
+
+**Note:** dev sandbox cannot see the user's PC — the connection screen is built for their machine.
+
+
 ## 2026-12-30 — Phase 1: Foundation (complete)
 **Built:**
 - Backend: FastAPI app (`backend/app/main.py`), settings via pydantic-settings, SQLite + SQLAlchemy 2.0 (9 tables: campaigns, contacts, research_profiles, email_drafts, send_logs, contact_history, suppression_list, settings, jobs), Alembic baseline migration `0001_initial`, routers: health, overview, campaigns, contacts, imports, knowledge-base, settings.
