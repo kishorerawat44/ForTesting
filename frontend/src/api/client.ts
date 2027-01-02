@@ -22,6 +22,18 @@ export const api = {
     http.patch<Contact>(`/contacts/${id}`, payload).then((r) => r.data),
   setContactSelection: (contactIds: number[], isSelected: boolean) =>
     http.post('/contacts/selection', { contact_ids: contactIds, is_selected: isSelected }).then((r) => r.data),
+  createContact: (
+    campaignId: number,
+    payload: {
+      company_name?: string
+      email?: string
+      website?: string
+      industry?: string
+      contact_person?: string
+      country?: string
+      additional_info?: string
+    },
+  ) => http.post<Contact>(`/campaigns/${campaignId}/contacts`, payload).then((r) => r.data),
 
   previewImport: (file: File) => {
     const form = new FormData()

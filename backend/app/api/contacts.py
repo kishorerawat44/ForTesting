@@ -7,7 +7,12 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.campaign import Campaign
 from app.models.contact import Contact
-from app.schemas.contact import ContactResponse, ContactSelectionUpdate, ContactUpdate
+from app.schemas.contact import (
+    ContactCreate,
+    ContactResponse,
+    ContactSelectionUpdate,
+    ContactUpdate,
+)
 
 router = APIRouter(tags=["contacts"])
 
@@ -75,6 +80,57 @@ def update_contact(contact_id: int, payload: ContactUpdate, db: Session = Depend
             contact.email_valid = True
         except EmailNotValidError:
             contact.email_valid = False
+    db.commit()
+    db.refresh(contact)
+    return _to_response(contact)
+
+
+@router.post("/campaigns/{campaign_id}/contacts", response_model=ContactResponse, status_code=201)
+def create_contact(campaign_id: int, payload: ContactCreate, db: Session = Depends(get_db)):
+    """Add a single contact manually (manual testing without an Excel file)."""
+    if db.get(Campaign, campaign_id) is None:
+        raise HTTPException(status_code=404, detail="Campaign not found.")
+    if not (payload.company_name or payload.email):
+        raise HTTPException(
+            status_code=422,
+            detail="Provide at least a company name or an email address.",
+        )
+
+    from email_validator import EmailNotValidError, validate_email
+
+    issues: list[str] = []
+    email_valid = False
+    email = (payload.email or "").strip().lower() or None
+    if email:
+        try:
+            validate_email(email, check_deliverability=False)
+            email_valid = True
+        except EmailNotValidError:
+            issues.append("invalid_email")
+
+    # Next source_row continues after the last imported row.
+    from sqlalchemy import func
+
+    max_row = db.scalar(
+        select(func.max(Contact.source_row)).where(Contact.campaign_id == campaign_id)
+    )
+    next_row = int(max_row or 0) + 1
+
+    contact = Contact(
+        campaign_id=campaign_id,
+        source_row=next_row,
+        company_name=(payload.company_name or "").strip() or None,
+        email=email,
+        website=(payload.website or "").strip() or None,
+        industry=(payload.industry or "").strip() or None,
+        contact_person=(payload.contact_person or "").strip() or None,
+        country=(payload.country or "").strip() or None,
+        additional_info=(payload.additional_info or "").strip() or None,
+        email_valid=email_valid,
+        issues=",".join(issues) or None,
+        is_selected=True,
+    )
+    db.add(contact)
     db.commit()
     db.refresh(contact)
     return _to_response(contact)

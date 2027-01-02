@@ -2,11 +2,14 @@
 
 LM Studio exposes an OpenAI-compatible API on the operator's own machine
 (default http://localhost:1234/v1). This module probes it, lists models, sends
-test prompts, and translates every failure into a plain-English diagnosis with
-concrete next steps — so the UI can guide the user instead of showing a stack trace.
+test prompts, supports manual playground chat + structured JSON tests, and
+translates every failure into a plain-English diagnosis with concrete next
+steps — so the UI can guide the user instead of showing a stack trace.
 """
 from __future__ import annotations
 
+import json
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -65,6 +68,28 @@ class PromptResult:
         return {
             "ok": self.ok,
             "reply": self.reply,
+            "error": self.error,
+            "diagnosis": self.diagnosis,
+            "hints": self.hints,
+            "elapsed_ms": self.elapsed_ms,
+        }
+
+
+@dataclass
+class ChatResult:
+    ok: bool = False
+    content: str | None = None
+    model: str | None = None
+    error: str | None = None
+    diagnosis: str | None = None
+    hints: list[str] = field(default_factory=list)
+    elapsed_ms: int | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "ok": self.ok,
+            "content": self.content,
+            "model": self.model,
             "error": self.error,
             "diagnosis": self.diagnosis,
             "hints": self.hints,
@@ -255,30 +280,37 @@ def probe_connection(
     return result
 
 
-def test_prompt(
+# ---------------------------------------------------------------------------
+# Chat completion
+# ---------------------------------------------------------------------------
+
+
+def chat(
     base_url: str | None,
     model: str,
+    messages: list[dict[str, str]],
+    *,
     api_key: str | None = None,
-    timeout: float = 60.0,
-) -> PromptResult:
-    """Send a tiny chat completion to prove the chosen model actually answers."""
+    temperature: float = 0.7,
+    max_tokens: int | None = None,
+    timeout: float = 120.0,
+) -> ChatResult:
+    """Send a chat completion to LM Studio with the same diagnostics as the probe."""
     url = normalize_base_url(base_url)
-    result = PromptResult()
+    result = ChatResult(model=model)
     t0 = time.monotonic()
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    body = {
+    body: dict[str, Any] = {
         "model": model,
-        "messages": [
-            {"role": "system", "content": "You are a connectivity test. Answer minimally."},
-            {"role": "user", "content": "Reply with exactly: OK"},
-        ],
-        "temperature": 0,
-        "max_tokens": 16,
+        "messages": messages,
+        "temperature": temperature,
         "stream": False,
     }
+    if max_tokens:
+        body["max_tokens"] = max_tokens
 
     try:
         response = httpx.post(
@@ -339,5 +371,124 @@ def test_prompt(
         return result
 
     result.ok = True
-    result.reply = str(content).strip()
+    result.content = str(content).strip()
     return result
+
+
+def test_prompt(
+    base_url: str | None,
+    model: str,
+    api_key: str | None = None,
+    timeout: float = 60.0,
+) -> PromptResult:
+    """Send a tiny chat completion to prove the chosen model actually answers."""
+    chat_result = chat(
+        base_url,
+        model,
+        [
+            {"role": "system", "content": "You are a connectivity test. Answer minimally."},
+            {"role": "user", "content": "Reply with exactly: OK"},
+        ],
+        api_key=api_key,
+        temperature=0,
+        max_tokens=16,
+        timeout=timeout,
+    )
+    return PromptResult(
+        ok=chat_result.ok,
+        reply=chat_result.content,
+        error=chat_result.error,
+        diagnosis=chat_result.diagnosis,
+        hints=chat_result.hints,
+        elapsed_ms=chat_result.elapsed_ms,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Structured JSON output
+# ---------------------------------------------------------------------------
+
+
+def extract_json(text: str | None) -> Any | None:
+    """Best-effort JSON extraction from model output (handles code fences)."""
+    if not text:
+        return None
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        return json.loads(cleaned)
+    except ValueError:
+        pass
+    # Fall back to the first {...} or [...] block.
+    for open_ch, close_ch in (("{", "}"), ("[", "]")):
+        start = cleaned.find(open_ch)
+        end = cleaned.rfind(close_ch)
+        if start != -1 and end > start:
+            try:
+                return json.loads(cleaned[start : end + 1])
+            except ValueError:
+                continue
+    return None
+
+
+def chat_json(
+    base_url: str | None,
+    model: str,
+    prompt: str,
+    schema_hint: str,
+    *,
+    api_key: str | None = None,
+    timeout: float = 120.0,
+) -> dict[str, Any]:
+    """Ask the model for JSON matching a shape and report honestly what came back."""
+    system = (
+        "You are a JSON API. Reply ONLY with valid JSON — no prose, no markdown, "
+        f"no code fences. The JSON must follow this shape: {schema_hint}"
+    )
+    chat_result = chat(
+        base_url,
+        model,
+        [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+        api_key=api_key,
+        temperature=0,
+        timeout=timeout,
+    )
+    if not chat_result.ok:
+        return {
+            "ok": False,
+            "parsed": None,
+            "raw": None,
+            "model": model,
+            "error": chat_result.error,
+            "diagnosis": chat_result.diagnosis,
+            "hints": chat_result.hints,
+            "elapsed_ms": chat_result.elapsed_ms,
+        }
+
+    parsed = extract_json(chat_result.content)
+    if parsed is None:
+        return {
+            "ok": False,
+            "parsed": None,
+            "raw": chat_result.content,
+            "model": model,
+            "error": "invalid_json",
+            "diagnosis": "The model replied, but its answer was not valid JSON.",
+            "hints": [
+                "Try a stronger instruction-following model (e.g. an instruct-tuned model).",
+                "This test uses temperature 0 — if it fails, the model may struggle with JSON.",
+            ],
+            "elapsed_ms": chat_result.elapsed_ms,
+        }
+    return {
+        "ok": True,
+        "parsed": parsed,
+        "raw": chat_result.content,
+        "model": model,
+        "error": None,
+        "diagnosis": None,
+        "hints": [],
+        "elapsed_ms": chat_result.elapsed_ms,
+    }

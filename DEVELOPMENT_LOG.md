@@ -1,5 +1,16 @@
 # JN MailPilot — Development Log
 
+## 2027-01-02 — Manual testing tools (AI Playground + manual contacts)
+**Request:** add manual-testing functions so the app can be tested normally without Excel / without waiting for agents.
+
+**Built:**
+- `ai_client.chat()` general chat completions with the same diagnostics; `chat_json()` + `extract_json()` for structured-JSON testing (code-fence/prose extraction, honest invalid_json diagnosis).
+- `/api/ai/chat` + `/api/ai/test-structured` endpoints (no-model-selected and connection failures produce plain-English guidance).
+- **AI Playground** page: manual chat box (temperature slider, sample prompt), and a structured-JSON test with pretty-printed result. Added to sidebar.
+- **Manual contact entry**: POST `/api/campaigns/{id}/contacts` + "Add contact manually" form in CampaignDetail (company, email, website, industry, contact person, country). Invalid emails kept + flagged; source_row continues numbering.
+- 40 pytest tests green (13 new). Mock LM Studio verified chat → "OK" and honest invalid_json for structured test.
+
+
 ## 2027-01-02 — Guided LM Studio connection + setup hardening
 **Problem reported:** user couldn't set up / couldn't connect to LM Studio. Diagnosis: connection flow was manual and failure modes had no guidance; setup scripts failed silently.
 

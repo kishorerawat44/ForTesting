@@ -6,6 +6,7 @@ import CampaignDetail from './pages/CampaignDetail'
 import Contacts from './pages/Contacts'
 import KnowledgeBase from './pages/KnowledgeBase'
 import AISettings from './pages/AISettings'
+import AIPlayground from './pages/AIPlayground'
 import Placeholder from './pages/Placeholder'
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/analytics" element={<Placeholder title="Analytics" phase="Phase 6" description="Campaign analytics and reports arrive in Phase 6." />} />
         <Route path="/knowledge-base" element={<KnowledgeBase />} />
         <Route path="/ai-settings" element={<AISettings />} />
+        <Route path="/playground" element={<AIPlayground />} />
         <Route path="/smtp-settings" element={<Placeholder title="SMTP Settings" phase="Phase 5" description="Hostinger SMTP configuration and test tools arrive in Phase 5." />} />
         <Route path="/settings" element={<Placeholder title="Application Settings" phase="Phase 2+" description="Application settings are added incrementally in later phases." />} />
         <Route path="*" element={<Navigate to="/" replace />} />

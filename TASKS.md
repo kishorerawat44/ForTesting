@@ -22,7 +22,9 @@
 - [x] Model test prompt (proves the selected model answers)
 - [x] AI settings persistence (settings table; env defaults as fallback)
 - [x] check-setup.bat environment diagnostic; hardened setup.bat / start.bat
-- [ ] Structured JSON output with validation/retry (for agents)
+- [x] Structured JSON output with validation/retry (chat_json + extract_json, tested in Playground)
+- [x] AI Playground (manual chat test + structured JSON test) — manual testing tools
+- [x] Manual contact entry (no Excel needed) with validation + duplicate flags
 - [ ] Studio knowledge base wired into agent prompts
 
 ## Phase 3 — Company Research

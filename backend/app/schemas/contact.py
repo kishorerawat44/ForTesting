@@ -38,6 +38,18 @@ class ContactUpdate(BaseModel):
     is_selected: bool | None = None
 
 
+class ContactCreate(BaseModel):
+    """Manual contact entry (no Excel needed)."""
+
+    company_name: str | None = None
+    email: str | None = None
+    website: str | None = None
+    industry: str | None = None
+    contact_person: str | None = None
+    country: str | None = None
+    additional_info: str | None = None
+
+
 class ContactSelectionUpdate(BaseModel):
     contact_ids: list[int]
     is_selected: bool

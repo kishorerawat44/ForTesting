@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, CheckCircle2, FileSpreadsheet, Upload } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, FileSpreadsheet, Upload, UserPlus } from 'lucide-react'
 import { api } from '../api/client'
 import type { ImportPreview, ImportReport } from '../types'
 import { CANONICAL_FIELDS, FIELD_LABELS } from '../types'
@@ -16,6 +16,9 @@ export default function CampaignDetail() {
   const [mapping, setMapping] = useState<Record<string, string | null>>({})
   const [report, setReport] = useState<ImportReport | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [showManual, setShowManual] = useState(false)
+  const [manual, setManual] = useState({ company_name: '', email: '', website: '', industry: '', contact_person: '', country: '' })
+  const [manualError, setManualError] = useState<string | null>(null)
 
   const campaign = useQuery({
     queryKey: ['campaign', campaignId],
@@ -65,6 +68,31 @@ export default function CampaignDetail() {
         (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
         'Import failed.'
       setError(String(detail))
+    },
+  })
+
+  const addContact = useMutation({
+    mutationFn: () =>
+      api.createContact(campaignId, {
+        company_name: manual.company_name || undefined,
+        email: manual.email || undefined,
+        website: manual.website || undefined,
+        industry: manual.industry || undefined,
+        contact_person: manual.contact_person || undefined,
+        country: manual.country || undefined,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['contacts', campaignId] })
+      qc.invalidateQueries({ queryKey: ['overview'] })
+      qc.invalidateQueries({ queryKey: ['campaigns'] })
+      setManual({ company_name: '', email: '', website: '', industry: '', contact_person: '', country: '' })
+      setManualError(null)
+    },
+    onError: (err: unknown) => {
+      const detail =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
+        'Could not add contact.'
+      setManualError(String(detail))
     },
   })
 
@@ -245,9 +273,49 @@ export default function CampaignDetail() {
 
       {/* Contacts table */}
       <section>
-        <h2 className="mb-3 text-sm font-semibold text-ivory/80">
-          Contacts ({contacts.data?.length ?? 0})
-        </h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-ivory/80">
+            Contacts ({contacts.data?.length ?? 0})
+          </h2>
+          <button className="btn-ghost !py-1 text-xs" onClick={() => setShowManual((v) => !v)}>
+            <UserPlus size={13} /> {showManual ? 'Close' : 'Add contact manually'}
+          </button>
+        </div>
+
+        {showManual && (
+          <form
+            className="card mb-4 space-y-3 p-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (manual.company_name.trim() || manual.email.trim()) addContact.mutate()
+              else setManualError('Enter at least a company name or an email address.')
+            }}
+          >
+            <p className="text-xs text-ivory/50">
+              For manual testing — adds one contact to this campaign without an Excel file.
+            </p>
+            <div className="grid gap-3 md:grid-cols-3">
+              <input className="input" placeholder="Company name *" value={manual.company_name}
+                onChange={(e) => setManual((m) => ({ ...m, company_name: e.target.value }))} />
+              <input className="input" placeholder="Email address" value={manual.email}
+                onChange={(e) => setManual((m) => ({ ...m, email: e.target.value }))} />
+              <input className="input" placeholder="Website" value={manual.website}
+                onChange={(e) => setManual((m) => ({ ...m, website: e.target.value }))} />
+              <input className="input" placeholder="Industry" value={manual.industry}
+                onChange={(e) => setManual((m) => ({ ...m, industry: e.target.value }))} />
+              <input className="input" placeholder="Contact person" value={manual.contact_person}
+                onChange={(e) => setManual((m) => ({ ...m, contact_person: e.target.value }))} />
+              <input className="input" placeholder="Country" value={manual.country}
+                onChange={(e) => setManual((m) => ({ ...m, country: e.target.value }))} />
+            </div>
+            <div className="flex items-center gap-3">
+              <button type="submit" className="btn-primary !py-1.5 text-xs" disabled={addContact.isPending}>
+                {addContact.isPending ? 'Adding…' : 'Add contact'}
+              </button>
+              {manualError && <span className="text-xs text-red-400">{manualError}</span>}
+            </div>
+          </form>
+        )}
         {!contacts.data?.length ? (
           <div className="card p-8 text-center text-sm text-ivory/50">
             No contacts yet. Import an Excel or CSV file above.
