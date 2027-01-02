@@ -5,6 +5,7 @@ import Campaigns from './pages/Campaigns'
 import CampaignDetail from './pages/CampaignDetail'
 import Contacts from './pages/Contacts'
 import KnowledgeBase from './pages/KnowledgeBase'
+import AISettings from './pages/AISettings'
 import Placeholder from './pages/Placeholder'
 
 export default function App() {
@@ -21,7 +22,7 @@ export default function App() {
         <Route path="/replies" element={<Placeholder title="Replies" phase="Phase 6" description="IMAP reply detection arrives in Phase 6." />} />
         <Route path="/analytics" element={<Placeholder title="Analytics" phase="Phase 6" description="Campaign analytics and reports arrive in Phase 6." />} />
         <Route path="/knowledge-base" element={<KnowledgeBase />} />
-        <Route path="/ai-settings" element={<Placeholder title="AI Settings" phase="Phase 2" description="LM Studio connection and model selection arrive in Phase 2." />} />
+        <Route path="/ai-settings" element={<AISettings />} />
         <Route path="/smtp-settings" element={<Placeholder title="SMTP Settings" phase="Phase 5" description="Hostinger SMTP configuration and test tools arrive in Phase 5." />} />
         <Route path="/settings" element={<Placeholder title="Application Settings" phase="Phase 2+" description="Application settings are added incrementally in later phases." />} />
         <Route path="*" element={<Navigate to="/" replace />} />

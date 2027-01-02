@@ -11,9 +11,10 @@ See `DEVELOPMENT_REPORT.md` for the roadmap (Phases 2–6) and `TASKS.md` for li
 ## Quick start (Windows)
 
 ```bat
-setup.bat   REM one-time: creates venv, installs backend + frontend deps, copies .env
-start.bat   REM starts backend (:8000) + frontend (:5173), opens the dashboard
-stop.bat    REM stops both servers
+setup.bat        REM one-time: creates venv, installs deps, creates .env, runs migrations
+start.bat        REM starts backend (:8000) + frontend (:5173), waits for health, opens dashboard
+stop.bat         REM stops both servers
+check-setup.bat  REM diagnoses any problem (Python, Node, deps, ports, LM Studio)
 ```
 
 Then open **http://127.0.0.1:5173**.
@@ -47,7 +48,19 @@ API docs: http://127.0.0.1:8000/docs
 | Studio knowledge base editor (file-backed, `knowledge_base/jasoda_nandan_knowledge.md`) | ✅ |
 | Brand design system (Midnight / Champagne Gold / Teal / Green / Blue / Ivory) | ✅ |
 | 12-section navigation shell | ✅ |
-| AI (LM Studio), research, email generation, approval, SMTP | Phase 2–5 (placeholders labelled by phase — no fake functionality) |
+| AI Settings — guided LM Studio connection (test connection, model auto-detect, test prompt, save) | ✅ |
+| Research, email generation, approval, SMTP | Phase 3–5 (placeholders labelled by phase — no fake functionality) |
+
+## Connect LM Studio (AI) — guided, in-app
+
+The app has a built-in **AI Settings** screen (sidebar → AI Settings) that walks you through connecting LM Studio in 4 steps:
+
+1. Open **LM Studio** on the same PC and load a chat model.
+2. In LM Studio open the **Developer tab** (`</>` icon) → **Start Server** (default `http://localhost:1234`).
+3. In JN MailPilot → **AI Settings** → click **Test connection**. It auto-detects loaded models and shows exactly what is wrong (with fix hints) if it can't reach LM Studio.
+4. Pick a model → **Test model** → **Save settings**.
+
+No cloud AI and no paid API key — everything runs on your machine. The Base URL defaults to `http://localhost:1234/v1`; `http://` and `/v1` are added automatically if you type them shortened.
 
 ## Configuration
 
@@ -97,6 +110,11 @@ data/               SQLite DB + uploads (git-ignored, created at runtime)
 | Excel upload rejected | Only .xlsx / .xls / .csv, max 10 MB. Try re-saving from Excel |
 | Columns not auto-mapped | Use the mapping dropdowns in the preview; any header can be mapped manually |
 | Import preview "not found" on confirm | Backend was restarted between preview and confirm — upload the file again |
+| AI Settings says "Nothing is listening at http://localhost:1234/v1" | LM Studio isn't running or its server isn't started. Open LM Studio → Developer tab → Start Server. Check http://localhost:1234/v1/models in a browser. |
+| Test connection says "no model is loaded" | In LM Studio's server tab, load a model from the picker, then test again. |
+| Test connection says 404 / wrong path | The Base URL must end in `/v1` (e.g. `http://localhost:1234/v1`). The app fixes missing `http://` and `/v1` automatically — clear the field and re-enter `localhost:1234`. |
+| Model test times out | The model is still loading in LM Studio, or the machine is busy. Wait, then retry; smaller models respond faster. |
+| Setup fails on a fresh PC | Run `check-setup.bat` — it prints PASS/FAIL for Python, Node, dependencies, ports and LM Studio. |
 
 ## Security notes
 
